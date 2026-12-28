@@ -1,0 +1,48 @@
+name: Deploy to Kitsune
+description: Deploys an image to a Kitsune panel as a pull request preview or a release, and removes a preview.
+branding:
+  icon: upload-cloud
+  color: orange
+
+inputs:
+  url:
+    description: The panel's address, such as https://panel.example.com. When left out, the variable KITSUNE_URL.
+  token:
+    description: An API token of the account, from a secret. One of the level deploy for the one service is enough. When left out, the variable KITSUNE_TOKEN.
+  service:
+    description: The service, by its name or its id.
+    required: true
+  environment:
+    description: The environment, by its name or its id, such as production. A workflow that runs for a pull request can leave it out for pr-<number>.
+  command:
+    description: What to do with the environment, deploy or delete. When left out, deploy.
+  image:
+    description: The image to deploy, such as ghcr.io/acme/shop:1.4.0. Needed to deploy.
+  env:
+    description: Variables to set on the environment first, one NAME=value on each line. A NAME alone takes the value from the env of the step.
+  expires-in-seconds:
+    description: Removes a preview this long after its last deployment. When left out, the panel's default.
+  wait:
+    description: Whether to wait until the deployment has gone live, true or false. The step fails when the deployment does. When left out, true.
+  timeout:
+    description: How many seconds to wait at most. When left out, 600.
+
+outputs:
+  url:
+    description: The environment's address. Empty when it has none.
+  environment:
+    description: The environment's name, such as pr-123.
+  created:
+    description: Whether this deployment created the environment, true or false.
+  deployment-id:
+    description: The deployment's id.
+  deployment-number:
+    description: The deployment's number in its environment.
+  status:
+    description: The deployment's status when the step ended, such as active.
+  deleted:
+    description: After delete, whether there was an environment to delete, true or false.
+
+runs:
+  using: node24
+  main: index.mjs

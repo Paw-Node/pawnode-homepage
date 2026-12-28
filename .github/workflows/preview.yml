@@ -1,0 +1,67 @@
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+# A new commit takes the place of a run in progress, and so does closing.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  deploy:
+    # GitHub gives no secrets to a pull request from a fork, so it has no preview.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+    env:
+      IMAGE: ghcr.io/paw-node/pawnode-homepage:${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}
+
+      - id: preview
+        uses: $/.github/actions/kitsune-deploy
+        with:
+          url: https://kitsune.pawnode.co
+          token: ${{ secrets.KITSUNE_TOKEN }}
+          service: pawnode-homepage
+          image: ${{ env.IMAGE }}
+
+      - name: Post the address, once
+        run: |
+          gh pr view "$PULL_REQUEST" --json comments --jq '.comments[].body' | grep -qF "$PREVIEW" ||
+            gh pr comment "$PULL_REQUEST" --body "The preview is at $PREVIEW"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          PREVIEW: ${{ steps.preview.outputs.url }}
+
+  delete:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: $/.github/actions/kitsune-deploy
+        with:
+          url: https://kitsune.pawnode.co
+          token: ${{ secrets.KITSUNE_TOKEN }}
+          service: pawnode-homepage
+          command: delete
