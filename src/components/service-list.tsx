@@ -43,8 +43,13 @@ export async function ServiceList() {
           {MANUAL_SERVICES.map(({ url, description }) => (
             <Entry key={url} url={url} text={description} />
           ))}
-          {listed.map(({ url, name, status }) => (
-            <Entry key={url} url={url} text={name} status={status} />
+          {listed.map(({ url, name, description, status }) => (
+            <Entry
+              key={url}
+              url={url}
+              text={description ?? name}
+              status={status}
+            />
           ))}
         </ul>
       )}

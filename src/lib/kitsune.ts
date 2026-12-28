@@ -7,6 +7,8 @@ import "server-only";
 
 export type PublicService = {
   name: string;
+  /** Null when its owner wrote none, or Kitsune does not send it yet. */
+  description: string | null;
   url: string;
   status: "online" | "offline" | null;
 };
@@ -26,7 +28,7 @@ let lastGood: { services: PublicService[]; at: number } | null = null;
 
 function parseService(value: unknown): PublicService | null {
   if (typeof value !== "object" || value === null) return null;
-  const { name, url, status } = value as Record<string, unknown>;
+  const { name, description, url, status } = value as Record<string, unknown>;
   if (typeof name !== "string" || typeof url !== "string") return null;
   try {
     if (new URL(url).protocol !== "https:") return null;
@@ -35,6 +37,8 @@ function parseService(value: unknown): PublicService | null {
   }
   return {
     name,
+    description:
+      typeof description === "string" ? description.trim() || null : null,
     url,
     status: status === "online" || status === "offline" ? status : null,
   };
