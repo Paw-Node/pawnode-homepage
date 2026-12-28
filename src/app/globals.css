@@ -385,3 +385,13 @@ pre.paw {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
 }
+
+/* Service status and the line shown in place of the list */
+.service-list .status.online  { color: #6fcf97; }
+.service-list .status.offline { color: #ff5f57; }
+
+.service-note {
+  width: 100%;
+  font-size: 12px;
+  color: var(--dim);
+}
