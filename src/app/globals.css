@@ -253,11 +253,25 @@ pre.paw {
   list-style: none;
   width: 100%;
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto auto minmax(0, 1fr);
   column-gap: 14px;
   row-gap: 16px;
   align-items: baseline;
   font-size: 13px;
+  /* A long list scrolls in here, so the window keeps its size. */
+  max-height: min(480px, 60vh);
+  max-height: min(480px, 60dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* The full address is in the link's title. */
+.service-list a {
+  max-width: 32ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .service-list li {
@@ -271,12 +285,17 @@ pre.paw {
 .service-list .desc {
   color: var(--dim);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 560px) {
   .service-list {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     row-gap: 4px;
+  }
+
+  .service-list a {
+    max-width: 100%;
   }
 
   .service-list .desc {

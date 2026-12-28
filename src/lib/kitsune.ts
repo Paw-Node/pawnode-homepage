@@ -47,6 +47,7 @@ async function fetchAll(base: string, token: string): Promise<PublicService[]> {
 
   for (let page = 0; page < MAX_PAGES; page++) {
     const url = new URL("/api/admin/v1/public-services", base);
+    url.searchParams.set("limit", "100");
     if (cursor) url.searchParams.set("cursor", cursor);
     const response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },

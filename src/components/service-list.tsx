@@ -15,7 +15,7 @@ function Entry({
   return (
     <li>
       <span className="bullet">→</span>
-      <a href={url} target="_blank" rel="noopener">
+      <a href={url} title={hostOf(url)} target="_blank" rel="noopener">
         {hostOf(url)}
       </a>
       <span className="desc">
