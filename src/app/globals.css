@@ -390,6 +390,10 @@ pre.paw {
 .service-list .status.online  { color: #6fcf97; }
 .service-list .status.offline { color: #ff5f57; }
 
+.service-list + .service-note {
+  margin-top: 16px;
+}
+
 .service-note {
   width: 100%;
   font-size: 12px;

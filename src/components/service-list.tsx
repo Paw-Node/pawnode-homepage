@@ -1,33 +1,61 @@
-import { listPublicServices } from "@/lib/kitsune";
+import { listPublicServices, type PublicService } from "@/lib/kitsune";
+import { MANUAL_SERVICES } from "@/lib/manual-services";
 
+const hostOf = (url: string) => new URL(url).host;
+
+function Entry({
+  url,
+  text,
+  status = null,
+}: {
+  url: string;
+  text: string;
+  status?: PublicService["status"];
+}) {
+  return (
+    <li>
+      <span className="bullet">→</span>
+      <a href={url} target="_blank" rel="noopener">
+        {hostOf(url)}
+      </a>
+      <span className="desc">
+        {`// ${text}`}
+        {status && (
+          <span className={`status ${status}`}>{` [${status}]`}</span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** The manual entries first, then what Kitsune lists and they do not have. */
 export async function ServiceList() {
   const list = await listPublicServices();
-
-  if (!list.ok) {
-    return <p className="service-note">{"// service list unavailable right now"}</p>;
-  }
-  if (list.services.length === 0) {
-    return <p className="service-note">{"// no public services yet"}</p>;
-  }
+  const manualHosts = new Set(MANUAL_SERVICES.map(({ url }) => hostOf(url)));
+  const listed = list.ok
+    ? list.services.filter(({ url }) => !manualHosts.has(hostOf(url)))
+    : [];
 
   return (
-    <ul className="service-list">
-      {list.services.map((service) => (
-        <li key={service.url}>
-          <span className="bullet">→</span>
-          <a href={service.url} target="_blank" rel="noopener">
-            {new URL(service.url).host}
-          </a>
-          <span className="desc">
-            {`// ${service.name}`}
-            {service.status && (
-              <span className={`status ${service.status}`}>
-                {` [${service.status}]`}
-              </span>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      {MANUAL_SERVICES.length + listed.length > 0 && (
+        <ul className="service-list">
+          {MANUAL_SERVICES.map(({ url, description }) => (
+            <Entry key={url} url={url} text={description} />
+          ))}
+          {listed.map(({ url, name, status }) => (
+            <Entry key={url} url={url} text={name} status={status} />
+          ))}
+        </ul>
+      )}
+      {!list.ok && (
+        <p className="service-note">
+          {"// the other services are unavailable right now"}
+        </p>
+      )}
+      {list.ok && MANUAL_SERVICES.length + listed.length === 0 && (
+        <p className="service-note">{"// no public services yet"}</p>
+      )}
+    </>
   );
 }
