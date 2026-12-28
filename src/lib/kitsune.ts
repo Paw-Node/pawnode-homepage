@@ -102,8 +102,8 @@ function refresh(base: string, token: string): Promise<ServiceList> {
  * the last good answer stands in for a few minutes, and then `{ ok: false }`.
  */
 export async function listPublicServices(): Promise<ServiceList> {
-  const token = process.env.KITSUNE_ADMIN_TOKEN;
-  const base = process.env.KITSUNE_URL || "https://kitsune.pawnode.co";
+  const token = process.env.PANEL_TOKEN;
+  const base = process.env.PANEL_URL || "https://kitsune.pawnode.co";
   if (!token) return { ok: false };
 
   const age = lastGood ? Date.now() - lastGood.at : Infinity;
