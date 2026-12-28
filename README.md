@@ -1,0 +1,17 @@
+# pawnode-homepage
+
+The site at pawnode.co, a Next.js app.
+
+```
+npm install
+npm run dev
+```
+
+The services tab is Kitsune's public service list, read on the server. It needs two variables, as in `.env.example`:
+
+- `KITSUNE_URL`: where the panel is. Defaults to `https://kitsune.pawnode.co`.
+- `KITSUNE_ADMIN_TOKEN`: an admin token from Kitsune's admin token screen. The kind for the public list only is enough.
+
+Without a token, or while Kitsune does not answer, the tab says that the list is unavailable and the rest of the site works.
+
+The Docker image listens on port 3000 (`PORT` changes it) and runs as any non-root user.
