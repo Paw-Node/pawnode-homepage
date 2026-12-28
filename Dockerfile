@@ -1,10 +1,29 @@
+FROM node:26-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM nginx:latest AS runner
+FROM node:26-alpine AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
 
-COPY html/ /usr/share/nginx/html/
+FROM node:26-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
 
-RUN chown -R nginx:nginx /usr/share/nginx/html \
-    && find /usr/share/nginx/html -type d -exec chmod 755 {} \; \
-    && find /usr/share/nginx/html -type f -exec chmod 644 {} \; \
-    && chgrp -R 0 /var/cache/nginx /var/run /etc/nginx/conf.d \
-    && chmod -R g+rwX /var/cache/nginx /var/run /etc/nginx/conf.d
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+# Any non-root UID in group 0 can run it and write the page cache.
+RUN chgrp -R 0 /app && chmod -R g+rwX /app
+
+USER 1001:0
+EXPOSE 3000
+CMD ["node", "server.js"]
