@@ -1,44 +1,38 @@
 name: Release
 
 on:
-  release: 
-    types: published
+  release:
+    types: [published]
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+concurrency: production
+
+permissions: {}
 
 jobs:
-    test-build-release:
-        runs-on: ubuntu-latest
-        permissions:
-          contents: read
-          packages: write
-        steps:
-            - uses: actions/checkout@v7
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/paw-node/pawnode-homepage:${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}
 
-            # Build docker image, push to GitHub Packages
-            - name: Log in to the Container registry
-              uses: docker/login-action@v4
-              with:
-                registry: ${{ env.REGISTRY }}
-                username: ${{ github.actor }}
-                password: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Extract metadata (tags, labels) for Docker
-              id: meta
-              uses: docker/metadata-action@v6
-              with:
-                images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-                tags: |
-                  type=ref,event=tag
-                  type=sha
-
-            - name: Build and push Docker image
-              uses: docker/build-push-action@v7
-              with:
-                context: .
-                push: true
-                tags: ${{ steps.meta.outputs.tags }}
-                labels: ${{ steps.meta.outputs.labels }}
-            
+      - uses: $/.github/actions/kitsune-deploy
+        with:
+          url: https://kitsune.pawnode.co
+          token: ${{ secrets.KITSUNE_TOKEN }}
+          service: pawnode-homepage
+          environment: production
+          image: ${{ env.IMAGE }}
