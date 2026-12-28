@@ -8,8 +8,6 @@ export type ManualService = {
 };
 
 export const MANUAL_SERVICES: ManualService[] = [
-  { url: "https://kitsune.pawnode.co", description: "container hosting panel" },
-  { url: "https://inari.pawnode.co", description: "billing and store" },
   {
     url: "https://pterodactyl-panel.pawnode.co",
     description: "gameserver hosting panel",

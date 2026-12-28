@@ -18,6 +18,17 @@ export default function Page() {
             <span className="node-part">Node</span>
           </div>
           <div className="tagline">{"// Begin Fuzzy Infrastructure"}</div>
+          <nav className="links" aria-label="Panels">
+            <a href="https://kitsune.pawnode.co" target="_blank" rel="noopener">
+              kitsune
+            </a>
+            <span className="sep" aria-hidden="true">
+              |
+            </span>
+            <a href="https://inari.pawnode.co" target="_blank" rel="noopener">
+              inari
+            </a>
+          </nav>
         </>
       }
       services={<ServiceList />}
