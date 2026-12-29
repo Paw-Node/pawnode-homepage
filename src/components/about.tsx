@@ -18,9 +18,10 @@ export function About() {
       </p>
       <h2># privacy</h2>
       <p>
-        PawNode uses self-hosted Umami for privacy-focused analytics, which may
-        include anonymous page views and basic technical details such as
-        browser, device, and approximate location. This data is never used for
+        <span className="hl">PawNode</span> uses self-hosted Umami for
+        privacy-focused analytics, which may include anonymous page views and
+        basic technical details such as browser, device, and approximate
+        location. This data is never used for
         advertising or sold to third parties. We also participate in
         CrowdSec&apos;s data exchange, as described in their{" "}
         <a
